@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Body Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D0F0E;
+  --surface:#161918;
+  --surface2:#1E2220;
+  --surface3:#252928;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --text:#F0EDE6;
+  --text2:#9A9890;
+  --text3:#5C5C58;
+  --green:#4ADE80;
+  --green-dim:#1A3D26;
+  --amber:#FBBF24;
+  --amber-dim:#3D2E0A;
+  --red:#F87171;
+  --red-dim:#3D1515;
+  --teal:#2DD4BF;
+  --teal-dim:#0D2E2A;
+  --accent:#A3E635;
+  --accent-dim:#1E2D08;
+}
+html{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh}
+body{min-height:100vh}
+
+.app{max-width:520px;margin:0 auto;padding:0 1rem 6rem}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(13,15,14,0.92);backdrop-filter:blur(12px);border-bottom:0.5px solid var(--border);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font-family:'Instrument Serif',serif;font-size:20px;letter-spacing:-0.02em;color:var(--accent)}
+.nav-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em}
+.nav-streak{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+.streak-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--border);margin:0 -1rem;padding:0 1rem}
+.tab{padding:12px 16px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text3);border-bottom:1.5px solid transparent;background:none;border-top:none;border-left:none;border-right:none;font-family:'Outfit',sans-serif;transition:color 0.15s;letter-spacing:0.01em}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover:not(.active){color:var(--text2)}
+
+/* HERO CHECK-IN */
+.hero{padding:2rem 0 1.5rem;text-align:center}
+.hero-label{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:10px}
+.hero-title{font-family:'Instrument Serif',serif;font-size:38px;letter-spacing:-0.02em;color:var(--text);line-height:1.1;margin-bottom:6px}
+.hero-sub{font-size:14px;color:var(--text2);line-height:1.6}
+
+/* CHECK-IN FORM */
+.checkin-card{background:var(--surface);border:0.5px solid var(--border2);border-radius:16px;padding:1.5rem;margin:1rem 0}
+.section-title{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:1rem}
+
+.metric-row{margin-bottom:1.25rem}
+.metric-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.metric-name{font-size:14px;font-weight:500;color:var(--text)}
+.metric-val{font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);font-weight:400}
+.slider{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--surface3);outline:none;cursor:pointer}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg)}
+.slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg)}
+
+.symptom-input{width:100%;background:var(--surface2);border:0.5px solid var(--border2);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;resize:none;outline:none;transition:border-color 0.15s}
+.symptom-input:focus{border-color:rgba(163,230,53,0.4)}
+.symptom-input::placeholder{color:var(--text3)}
+
+.toggle-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.toggle-btn{padding:6px 14px;border-radius:20px;border:0.5px solid var(--border2);background:none;color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;transition:all 0.15s}
+.toggle-btn.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+.submit-btn{width:100%;padding:14px;background:var(--accent);color:var(--bg);font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;border:none;border-radius:12px;cursor:pointer;margin-top:1.25rem;transition:opacity 0.15s;letter-spacing:0.01em}
+.submit-btn:hover{opacity:0.9}
+.submit-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+/* SUCCESS STATE */
+.success-card{background:var(--accent-dim);border:0.5px solid rgba(163,230,53,0.25);border-radius:16px;padding:1.5rem;margin:1rem 0;text-align:center;display:none}
+.success-icon{font-size:32px;margin-bottom:12px}
+.success-title{font-family:'Instrument Serif',serif;font-size:22px;color:var(--accent);margin-bottom:6px}
+.success-sub{font-size:14px;color:var(--text2);line-height:1.55}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:1rem}
+.stat-label{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:6px}
+.stat-val{font-family:'Instrument Serif',serif;font-size:28px;color:var(--text);margin-bottom:2px}
+.stat-sub{font-size:12px;color:var(--text3)}
+
+/* LOG LIST */
+.log-list{margin:1rem 0;display:flex;flex-direction:column;gap:10px}
+.log-item{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem;display:flex;align-items:center;gap:12px}
+.log-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);min-width:56px;text-align:center;line-height:1.4}
+.log-bars{display:flex;gap:4px;align-items:flex-end;height:28px}
+.log-bar{width:6px;border-radius:3px;background:var(--accent)}
+.log-meta{flex:1}
+.log-score{font-size:14px;font-weight:500;color:var(--text)}
+.log-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.log-tag{font-size:11px;padding:2px 7px;border-radius:20px;border:0.5px solid var(--border2);color:var(--text3)}
+.log-symptom{font-size:12px;color:var(--text3);font-style:italic;margin-top:3px}
+.score-pill{font-family:'DM Mono',monospace;font-size:12px;padding:3px 8px;border-radius:20px;font-weight:500}
+.sp-good{background:var(--green-dim);color:var(--green)}
+.sp-ok{background:var(--amber-dim);color:var(--amber)}
+.sp-low{background:var(--red-dim);color:var(--red)}
+
+/* INSIGHTS */
+.insight-panel{margin:1rem 0}
+.insight-empty{background:var(--surface);border:0.5px solid var(--border);border-radius:16px;padding:2.5rem 1.5rem;text-align:center}
+.insight-empty-title{font-family:'Instrument Serif',serif;font-size:20px;color:var(--text2);margin-bottom:8px}
+.insight-empty-sub{font-size:13px;color:var(--text3);line-height:1.6}
+
+.insight-card{background:var(--surface);border:0.5px solid var(--border2);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.insight-header{padding:1.25rem 1.5rem;border-bottom:0.5px solid var(--border)}
+.insight-type{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--teal);font-family:'DM Mono',monospace;margin-bottom:6px}
+.insight-title{font-family:'Instrument Serif',serif;font-size:20px;color:var(--text);line-height:1.3}
+.insight-body{padding:1.25rem 1.5rem;font-size:14px;color:var(--text2);line-height:1.7}
+.insight-action{padding:1rem 1.5rem;background:var(--surface2);border-top:0.5px solid var(--border)}
+.insight-action-label{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:4px}
+.insight-action-text{font-size:13px;color:var(--accent);font-weight:500}
+
+.loading-insight{background:var(--surface);border:0.5px solid var(--border);border-radius:16px;padding:2rem 1.5rem;text-align:center;margin-bottom:12px}
+.loading-dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:pulse 1.2s infinite}
+.dot:nth-child(2){animation-delay:0.2s}
+.dot:nth-child(3){animation-delay:0.4s}
+@keyframes pulse{0%,60%,100%{opacity:0.3;transform:scale(1)}30%{opacity:1;transform:scale(1.2)}}
+
+/* EXPORT */
+.export-card{background:var(--surface);border:0.5px solid var(--border);border-radius:16px;padding:1.5rem;margin:1rem 0}
+.export-btn{width:100%;padding:12px;background:none;border:0.5px solid var(--border2);border-radius:10px;color:var(--text2);font-family:'Outfit',sans-serif;font-size:14px;cursor:pointer;transition:all 0.15s;margin-top:10px;text-align:left;display:flex;align-items:center;gap:10px}
+.export-btn:hover{border-color:var(--accent);color:var(--accent)}
+.export-icon{font-size:18px}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(13,15,14,0.96);backdrop-filter:blur(12px);border-top:0.5px solid var(--border);padding:12px 0 20px;display:flex;justify-content:space-around}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;background:none;border:none;color:var(--text3);font-family:'Outfit',sans-serif;font-size:10px;letter-spacing:0.04em;text-transform:uppercase;transition:color 0.15s;min-width:60px}
+.bnav-item.active{color:var(--accent)}
+.bnav-icon{font-size:20px}
+
+/* CHART */
+.chart-wrap{background:var(--surface);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;margin:1rem 0}
+.chart-title{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:1rem}
+.mini-chart{display:flex;align-items:flex-end;gap:5px;height:80px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar-col{flex:1;border-radius:3px 3px 0 0;min-height:4px;transition:height 0.3s}
+.bar-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--text3)}
+
+.section{display:none}
+.section.active{display:block}
+
+.empty-log{padding:2rem;text-align:center;color:var(--text3);font-size:14px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">Body Check</div>
+  <div style="text-align:right">
+    <div class="nav-date" id="nav-date"></div>
+    <div class="nav-streak" id="nav-streak" style="justify-content:flex-end;margin-top:3px">
+      <div class="streak-dot"></div>
+      <span>0 day streak</span>
+    </div>
+  </div>
+</nav>
+
+<div class="app">
+
+  <!-- CHECK-IN SECTION -->
+  <div class="section active" id="sec-checkin">
+    <div class="hero">
+      <div class="hero-label">Daily check-in</div>
+      <div class="hero-title">How are you<br><em>really</em> doing?</div>
+      <div class="hero-sub">60 seconds. Every day. No noise.</div>
+    </div>
+
+    <div class="checkin-card" id="form-card">
+      <div class="section-title">Rate your day (1–10)</div>
+
+      <div class="metric-row">
+        <div class="metric-label">
+          <span class="metric-name">😴 Sleep quality</span>
+          <span class="metric-val" id="val-sleep">5</span>
+        </div>
+        <input type="range" class="slider" min="1" max="10" value="5" id="sl-sleep" oninput="updateSlider('sleep',this.value)">
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-label">
+          <span class="metric-name">⚡ Energy level</span>
+          <span class="metric-val" id="val-energy">5</span>
+        </div>
+        <input type="range" class="slider" min="1" max="10" value="5" id="sl-energy" oninput="updateSlider('energy',this.value)">
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-label">
+          <span class="metric-name">🧠 Mood</span>
+          <span class="metric-val" id="val-mood">5</span>
+        </div>
+        <input type="range" class="slider" min="1" max="10" value="5" id="sl-mood" oninput="updateSlider('mood',this.value)">
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-label">
+          <span class="metric-name">😮‍💨 Stress</span>
+          <span class="metric-val" id="val-stress">5</span>
+        </div>
+        <input type="range" class="slider" min="1" max="10" value="5" id="sl-stress" oninput="updateSlider('stress',this.value)">
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-label">
+          <span class="metric-name">💧 Hydration</span>
+          <span class="metric-val" id="val-hydration">5</span>
+        </div>
+        <input type="range" class="slider" min="1" max="10" value="5" id="sl-hydration" oninput="updateSlider('hydration',this.value)">
+      </div>
+
+      <div class="metric-row" style="margin-bottom:1rem">
+        <div class="metric-label"><span class="metric-name">🏃 Exercise today?</span></div>
+        <div class="toggle-row">
+          <button class="toggle-btn" id="ex-yes" onclick="setExercise(true)">Yes</button>
+          <button class="toggle-btn" id="ex-no" onclick="setExercise(false)">No</button>
+          <button class="toggle-btn on" id="ex-null" onclick="setExercise(null)">Not sure</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="metric-label"><span class="metric-name">🩺 Any symptoms or notes?</span></div>
+        <textarea class="symptom-input" id="symptom-text" rows="2" placeholder="e.g. slight headache, tired eyes, feeling anxious..."></textarea>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="submitCheckin()">Log today's check-in →</button>
+    </div>
+
+    <div class="success-card" id="success-card">
+      <div class="success-icon">✦</div>
+      <div class="success-title">Logged.</div>
+      <div class="success-sub">You're building a health picture that matters.<br>Come back tomorrow — consistency is the whole game.</div>
+    </div>
+  </div>
+
+  <!-- LOG SECTION -->
+  <div class="section" id="sec-log">
+    <div style="padding:1.5rem 0 0.5rem">
+      <div class="section-title">Your history</div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total days</div>
+          <div class="stat-val" id="stat-days">0</div>
+          <div class="stat-sub">check-ins logged</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg score</div>
+          <div class="stat-val" id="stat-avg">—</div>
+          <div class="stat-sub">overall health score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Best metric</div>
+          <div class="stat-val" id="stat-best" style="font-size:20px">—</div>
+          <div class="stat-sub" id="stat-best-sub">your strongest area</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Needs work</div>
+          <div class="stat-val" id="stat-worst" style="font-size:20px">—</div>
+          <div class="stat-sub" id="stat-worst-sub">focus area</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap" id="chart-wrap" style="display:none">
+        <div class="chart-title">Overall score — last 7 days</div>
+        <div class="mini-chart" id="mini-chart"></div>
+      </div>
+
+      <div class="log-list" id="log-list">
+        <div class="empty-log">No check-ins yet.<br>Start today — your future self will thank you.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS SECTION -->
+  <div class="section" id="sec-insights">
+    <div style="padding:1.5rem 0 0.5rem">
+      <div class="section-title">AI pattern analysis</div>
+      <div id="insight-panel"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav-item active" id="bnav-checkin" onclick="switchSection('checkin')">
+    <span class="bnav-icon">◎</span>
+    Check-in
+  </button>
+  <button class="bnav-item" id="bnav-log" onclick="switchSection('log')">
+    <span class="bnav-icon">≡</span>
+    Log
+  </button>
+  <button class="bnav-item" id="bnav-insights" onclick="switchSection('insights')">
+    <span class="bnav-icon">✦</span>
+    Insights
+  </button>
+</div>
+
+<script>
+const STORAGE_KEY = 'body_check_logs';
+let exerciseVal = null;
+let logs = [];
+
+function loadLogs() {
+  try { logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { logs = []; }
+}
+function saveLogs() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(logs)); } catch {}
+}
+
+function today() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function formatDate(d) {
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+}
+
+function updateSlider(key, val) {
+  document.getElementById('val-'+key).textContent = val;
+}
+
+function setExercise(val) {
+  exerciseVal = val;
+  document.getElementById('ex-yes').classList.toggle('on', val === true);
+  document.getElementById('ex-no').classList.toggle('on', val === false);
+  document.getElementById('ex-null').classList.toggle('on', val === null);
+}
+
+function submitCheckin() {
+  const entry = {
+    date: today(),
+    sleep: +document.getElementById('sl-sleep').value,
+    energy: +document.getElementById('sl-energy').value,
+    mood: +document.getElementById('sl-mood').value,
+    stress: +document.getElementById('sl-stress').value,
+    hydration: +document.getElementById('sl-hydration').value,
+    exercise: exerciseVal,
+    symptom: document.getElementById('symptom-text').value.trim(),
+    ts: Date.now()
+  };
+
+  // Remove existing entry for today if re-logging
+  logs = logs.filter(l => l.date !== entry.date);
+  logs.unshift(entry);
+  saveLogs();
+
+  document.getElementById('form-card').style.display = 'none';
+  document.getElementById('success-card').style.display = 'block';
+  updateStreak();
+}
+
+function scoreOf(e) {
+  const stressAdj = 11 - e.stress;
+  return Math.round(((e.sleep + e.energy + e.mood + stressAdj + e.hydration) / 5) * 10) / 10;
+}
+
+function scoreColor(s) {
+  if (s >= 7) return 'sp-good';
+  if (s >= 5) return 'sp-ok';
+  return 'sp-low';
+}
+
+function updateStreak() {
+  let streak = 0;
+  const today_str = today();
+  const dates = logs.map(l => l.date).sort().reverse();
+  let cur = new Date(today_str);
+  for (let i = 0; i < dates.length; i++) {
+    const d = new Date(dates[i] + 'T12:00:00');
+    const expected = new Date(cur);
+    expected.setDate(expected.getDate() - (i === 0 ? 0 : 1));
+    if (dates[i] === expected.toISOString().slice(0,10)) {
+      streak++;
+      cur = d;
+    } else break;
+  }
+  document.getElementById('nav-streak').innerHTML = `<div class="streak-dot"></div><span>${streak} day streak</span>`;
+}
+
+function renderLog() {
+  const days = logs.length;
+  document.getElementById('stat-days').textContent = days;
+
+  if (days === 0) {
+    document.getElementById('stat-avg').textContent = '—';
+    document.getElementById('chart-wrap').style.display = 'none';
+    document.getElementById('log-list').innerHTML = '<div class="empty-log">No check-ins yet.<br>Start today — your future self will thank you.</div>';
+    return;
+  }
+
+  const avg = Math.round(logs.reduce((a,e) => a + scoreOf(e), 0) / days * 10) / 10;
+  document.getElementById('stat-avg').textContent = avg;
+
+  const metrics = ['sleep','energy','mood','hydration'];
+  const metricLabels = {sleep:'😴 Sleep',energy:'⚡ Energy',mood:'🧠 Mood',hydration:'💧 Hydration',stress:'😮 Stress'};
+  const avgs = {};
+  metrics.forEach(m => { avgs[m] = logs.reduce((a,e) => a + e[m], 0) / days; });
+  avgs.stress_inv = logs.reduce((a,e) => a + (11-e.stress), 0) / days;
+  const best = Object.entries(avgs).sort((a,b)=>b[1]-a[1])[0];
+  const worst = Object.entries({sleep:avgs.sleep,energy:avgs.energy,mood:avgs.mood,hydration:avgs.hydration}).sort((a,b)=>a[1]-b[1])[0];
+  document.getElementById('stat-best').textContent = metricLabels[best[0].replace('_inv','')] || best[0];
+  document.getElementById('stat-best-sub').textContent = 'avg ' + Math.round(best[1]*10)/10 + '/10';
+  document.getElementById('stat-worst').textContent = metricLabels[worst[0]];
+  document.getElementById('stat-worst-sub').textContent = 'avg ' + Math.round(worst[1]*10)/10 + '/10';
+
+  // Mini chart
+  const last7 = logs.slice(0,7).reverse();
+  const chart = document.getElementById('mini-chart');
+  const max = 10;
+  chart.innerHTML = last7.map(e => {
+    const s = scoreOf(e);
+    const h = Math.max(6, Math.round((s/max)*72));
+    const col = s >= 7 ? 'var(--accent)' : s >= 5 ? 'var(--amber)' : 'var(--red)';
+    return `<div class="bar-wrap"><div class="bar-col" style="height:${h}px;background:${col}"></div><div class="bar-label">${formatDate(e.date).split(' ')[0]}</div></div>`;
+  }).join('');
+  document.getElementById('chart-wrap').style.display = last7.length > 1 ? 'block' : 'none';
+
+  const list = document.getElementById('log-list');
+  list.innerHTML = logs.map(e => {
+    const s = scoreOf(e);
+    const bars = [e.sleep, e.energy, e.mood, (11-e.stress), e.hydration].map(v => {
+      const h = Math.max(3, Math.round((v/10)*24));
+      const c = v >= 7 ? 'var(--accent)' : v >= 5 ? 'var(--amber)' : 'var(--red)';
+      return `<div class="log-bar" style="height:${h}px;background:${c}"></div>`;
+    }).join('');
+    const exTag = e.exercise === true ? '<span class="log-tag">exercised</span>' : e.exercise === false ? '<span class="log-tag">no exercise</span>' : '';
+    const symptomLine = e.symptom ? `<div class="log-symptom">"${e.symptom}"</div>` : '';
+    return `<div class="log-item">
+      <div class="log-date">${formatDate(e.date)}</div>
+      <div class="log-bars">${bars}</div>
+      <div class="log-meta">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="log-score">Score: ${s}</span>
+          <span class="score-pill ${scoreColor(s)}">${s >= 7 ? 'Good' : s >= 5 ? 'OK' : 'Low'}</span>
+        </div>
+        <div class="log-tags">${exTag}</div>
+        ${symptomLine}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function renderInsights() {
+  const panel = document.getElementById('insight-panel');
+  if (logs.length < 3) {
+    panel.innerHTML = `<div class="insight-empty">
+      <div class="insight-empty-title">Not enough data yet</div>
+      <div class="insight-empty-sub">Log at least 3 days of check-ins and the AI will start spotting patterns in your health data.<br><br><em>You have ${logs.length} so far.</em></div>
+    </div>`;
+    return;
+  }
+
+  panel.innerHTML = `<div class="loading-insight">
+    <div style="font-size:14px;color:var(--text2)">Analysing your patterns…</div>
+    <div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  </div>`;
+
+  const summary = logs.slice(0,14).map(e =>
+    `${e.date}: sleep=${e.sleep}, energy=${e.energy}, mood=${e.mood}, stress=${e.stress}, hydration=${e.hydration}, exercise=${e.exercise}, notes="${e.symptom}"`
+  ).join('\n');
+
+  const prompt = `You are a preventive health analyst. Analyse this person's daily health check-in data and return ONLY valid JSON — no markdown, no extra text.
+
+DATA (most recent first):
+${summary}
+
+Return this exact JSON structure:
+{
+  "insights": [
+    {
+      "type": "Pattern found",
+      "title": "short insight title (max 8 words)",
+      "body": "2-3 sentence explanation of the pattern. Be specific, reference actual numbers from the data. Write for a general audience, no jargon.",
+      "action": "one specific, actionable recommendation"
+    },
+    {
+      "type": "Watch out",
+      "title": "short title",
+      "body": "2-3 sentences about a concern or declining metric.",
+      "action": "one specific recommendation"
+    },
+    {
+      "type": "Strength",
+      "title": "short title about what is going well",
+      "body": "2-3 sentences celebrating a positive pattern.",
+      "action": "how to maintain or build on this"
+    }
+  ],
+  "doctor_note": "1-2 sentence summary suitable for sharing with a GP — plain factual summary of any recurring symptoms or low scores."
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+
+    const typeColors = { 'Pattern found': 'var(--teal)', 'Watch out': 'var(--amber)', 'Strength': 'var(--accent)' };
+
+    panel.innerHTML = parsed.insights.map(ins => `
+      <div class="insight-card">
+        <div class="insight-header">
+          <div class="insight-type" style="color:${typeColors[ins.type]||'var(--teal)'}">${ins.type}</div>
+          <div class="insight-title">${ins.title}</div>
+        </div>
+        <div class="insight-body">${ins.body}</div>
+        <div class="insight-action">
+          <div class="insight-action-label">Suggested action</div>
+          <div class="insight-action-text">${ins.action}</div>
+        </div>
+      </div>
+    `).join('') + `
+      <div class="insight-card" style="border-color:rgba(45,212,191,0.2)">
+        <div class="insight-header">
+          <div class="insight-type" style="color:var(--teal)">Doctor-ready summary</div>
+          <div class="insight-title">Share with your GP</div>
+        </div>
+        <div class="insight-body">${parsed.doctor_note}</div>
+        <div class="insight-action">
+          <div class="insight-action-label">How to use this</div>
+          <div class="insight-action-text">Copy this note before your next appointment so you don't forget key details.</div>
+        </div>
+      </div>
+    `;
+  } catch {
+    panel.innerHTML = `<div class="insight-empty">
+      <div class="insight-empty-title">Couldn't load insights</div>
+      <div class="insight-empty-sub">Please check your connection and try again.</div>
+    </div>`;
+  }
+}
+
+function switchSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.getElementById('bnav-'+name).classList.add('active');
+  if (name === 'log') renderLog();
+  if (name === 'insights') renderInsights();
+}
+
+function init() {
+  loadLogs();
+  const now = new Date();
+  document.getElementById('nav-date').textContent = now.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'long' }).toUpperCase();
+
+  // Check if already logged today
+  if (logs.find(l => l.date === today())) {
+    document.getElementById('form-card').style.display = 'none';
+    document.getElementById('success-card').style.display = 'block';
+  }
+
+  updateStreak();
+}
+
+init();
+</script>
+</body>
+</html>
